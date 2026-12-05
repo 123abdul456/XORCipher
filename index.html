@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Encryption and Decryption System</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: #1e293b;
+    width: 100%;
+    max-width: 700px;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+h1 {
+    text-align: center;
+    color: #38bdf8;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    margin: 20px 0 9px;
+    font-weight: bold;
+}
+
+select, input, textarea {
+    width: 100%;
+    padding: 13px;
+    background: #0f172a;
+    color: white;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+select:focus, input:focus, textarea:focus {
+    border-color: #38bdf8;
+}
+
+textarea {
+    height: 110px;
+    resize: vertical;
+}
+
+.info {
+    background: #0f172a;
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+button {
+    flex: 1;
+    min-width: 110px;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+.encrypt {
+    background: #0284c7;
+}
+
+.decrypt {
+    background: #16a34a;
+}
+
+.copy {
+    background: #7c3aed;
+}
+
+.clear {
+    background: #475569;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    min-height: 20px;
+    font-size: 14px;
+}
+
+.formula {
+    background: #0f172a;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 25px;
+    text-align: center;
+    line-height: 2;
+    color: #38bdf8;
+}
+
+.formula h3 {
+    color: white;
+    font-size: 15px;
+    margin-top: 8px;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    margin-top: 25px;
+    font-size: 13px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 22px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Encryption System</h1>
+
+    <p class="subtitle">
+        Caesar Cipher and XOR Encryption
+    </p>
+
+    <!-- Algorithm Selection -->
+
+    <label for="algorithm">Choose Encryption Algorithm</label>
+
+    <select id="algorithm" onchange="updateInfo()">
+        <option value="caesar">Caesar Cipher</option>
+        <option value="xor">XOR Cipher</option>
+    </select>
+
+    <div class="info" id="algorithmInfo">
+        Caesar Cipher uses alphabet shifting to encrypt
+        and decrypt messages.
+    </div>
+
+    <!-- Key Input -->
+
+    <label for="key">Enter Key (1 to 25)</label>
+
+    <input
+        type="number"
+        id="key"
+        min="1"
+        max="25"
+        placeholder="Enter encryption key"
+    >
+
+    <!-- Plain Text -->
+
+    <label for="plainText">Plain Text</label>
+
+    <textarea
+        id="plainText"
+        placeholder="Enter your message here..."
+    ></textarea>
+
+    <!-- Cipher Text -->
+
+    <label for="cipherText">Cipher Text</label>
+
+    <textarea
+        id="cipherText"
+        placeholder="Encrypted message will appear here..."
+    ></textarea>
+
+    <!-- Main Buttons -->
+
+    <div class="buttons">
+
+        <button class="encrypt" onclick="encryptText()">
+            Encrypt
+        </button>
+
+        <button class="decrypt" onclick="decryptText()">
+            Decrypt
+        </button>
+
+    </div>
+
+    <!-- Extra Buttons -->
+
+    <div class="buttons">
+
+        <button class="copy" onclick="copyText()">
+            Copy Cipher
+        </button>
+
+        <button class="clear" onclick="clearAll()">
+            Clear All
+        </button>
+
+    </div>
+
+    <p id="message"></p>
+
+    <!-- Formula Section -->
+
+    <div class="formula">
+
+        <h3>Caesar Encryption</h3>
+        E(x) = (x + k) mod 26
+
+        <h3>Caesar Decryption</h3>
+        D(x) = (x - k + 26) mod 26
+
+        <h3>XOR Encryption</h3>
+        C = P XOR K
+
+        <h3>XOR Decryption</h3>
+        P = C XOR K
+
+    </div>
+
+    <p class="footer">
+        Information Security Project
+    </p>
+
+</div>
+
+
+<script>
+
+// Update Algorithm Information
+
+function updateInfo() {
+
+    let algorithm = document.getElementById("algorithm").value;
+
+    let info = document.getElementById("algorithmInfo");
+
+    if (algorithm === "caesar") {
+
+        info.innerText =
+        "Caesar Cipher shifts each alphabet letter using the selected key.";
+
+    }
+
+    else {
+
+        info.innerText =
+        "XOR Cipher applies a bitwise XOR operation to each UTF-8 byte. Cipher text is displayed in hexadecimal format.";
+
+    }
+
+    document.getElementById("message").innerText = "";
+
+}
+
+
+// Validate Key
+
+function validateKey() {
+
+    let keyInput = document.getElementById("key").value;
+
+    let key = Number(keyInput);
+
+    if (
+        keyInput.trim() === "" ||
+        !Number.isInteger(key) ||
+        key < 1 ||
+        key > 25
+    ) {
+
+        showMessage("Enter a valid key between 1 and 25.", false);
+
+        return null;
+    }
+
+    return key;
+
+}
+
+
+// Display Messages
+
+function showMessage(text, success) {
+
+    let message = document.getElementById("message");
+
+    message.innerText = text;
+
+    message.style.color = success ? "#4ade80" : "#f87171";
+
+}
+
+
+// Caesar Encryption
+
+function caesarEncrypt(text, key) {
+
+    let result = "";
+
+    for (let i = 0; i < text.length; i++) {
+
+        let ch = text[i];
+
+        if (ch >= 'A' && ch <= 'Z') {
+
+            let x = ch.charCodeAt(0) - 65;
+
+            let encrypted = (x + key) % 26;
+
+            result += String.fromCharCode(encrypted + 65);
+
+        }
+
+        else if (ch >= 'a' && ch <= 'z') {
+
+            let x = ch.charCodeAt(0) - 97;
+
+            let encrypted = (x + key) % 26;
+
+            result += String.fromCharCode(encrypted + 97);
+
+        }
+
+        else {
+
+            result += ch;
+
+        }
+
+    }
+
+    return result;
+
+}
+
+
+// Caesar Decryption
+
+function caesarDecrypt(text, key) {
+
+    let result = "";
+
+    for (let i = 0; i < text.length; i++) {
+
+        let ch = text[i];
+
+        if (ch >= 'A' && ch <= 'Z') {
+
+            let x = ch.charCodeAt(0) - 65;
+
+            let decrypted = (x - key + 26) % 26;
+
+            result += String.fromCharCode(decrypted + 65);
+
+        }
+
+        else if (ch >= 'a' && ch <= 'z') {
+
+            let x = ch.charCodeAt(0) - 97;
+
+            let decrypted = (x - key + 26) % 26;
+
+            result += String.fromCharCode(decrypted + 97);
+
+        }
+
+        else {
+
+            result += ch;
+
+        }
+
+    }
+
+    return result;
+
+}
+
+
+// XOR Encryption
+
+function xorEncrypt(text, key) {
+
+    let bytes = new TextEncoder().encode(text);
+
+    let result = [];
+
+    for (let i = 0; i < bytes.length; i++) {
+
+        let encrypted = bytes[i] ^ key;
+
+        result.push(
+            encrypted.toString(16).padStart(2, "0")
+        );
+
+    }
+
+    return result.join(" ").toUpperCase();
+
+}
+
+
+// XOR Decryption
+
+function xorDecrypt(text, key) {
+
+    let cleanText = text.trim();
+
+    if (
+        cleanText.length === 0 ||
+        !/^[0-9a-fA-F\s]+$/.test(cleanText)
+    ) {
+        throw new Error("Invalid hexadecimal cipher text.");
+    }
+
+    let parts = cleanText.split(/\s+/);
+
+    let bytes = [];
+
+    for (let part of parts) {
+
+        if (!/^[0-9a-fA-F]{2}$/.test(part)) {
+
+            throw new Error("Invalid hexadecimal format.");
+
+        }
+
+        let value = parseInt(part, 16);
+
+        bytes.push(value ^ key);
+
+    }
+
+    return new TextDecoder("utf-8", {
+        fatal: true
+    }).decode(new Uint8Array(bytes));
+
+}
+
+
+// Main Encryption Function
+
+function encryptText() {
+
+    let key = validateKey();
+
+    if (key === null) return;
+
+    let text = document.getElementById("plainText").value;
+
+    if (text.length === 0) {
+
+        showMessage("Please enter plain text.", false);
+
+        return;
+    }
+
+    let algorithm = document.getElementById("algorithm").value;
+
+    let result;
+
+    if (algorithm === "caesar") {
+
+        result = caesarEncrypt(text, key);
+
+    }
+
+    else {
+
+        result = xorEncrypt(text, key);
+
+    }
+
+    document.getElementById("cipherText").value = result;
+
+    showMessage("Encryption completed successfully!", true);
+
+}
+
+
+// Main Decryption Function
+
+function decryptText() {
+
+    let key = validateKey();
+
+    if (key === null) return;
+
+    let text = document.getElementById("cipherText").value;
+
+    if (text.length === 0) {
+
+        showMessage("Please enter cipher text.", false);
+
+        return;
+    }
+
+    let algorithm = document.getElementById("algorithm").value;
+
+    let result;
+
+    try {
+
+        if (algorithm === "caesar") {
+
+            result = caesarDecrypt(text, key);
+
+        }
+
+        else {
+
+            result = xorDecrypt(text, key);
+
+        }
+
+    }
+
+    catch (error) {
+
+        showMessage(error.message, false);
+
+        return;
+
+    }
+
+    document.getElementById("plainText").value = result;
+
+    showMessage("Decryption completed successfully!", true);
+
+}
+
+
+// Copy Cipher Text
+
+async function copyText() {
+
+    let text = document.getElementById("cipherText").value;
+
+    if (text.length === 0) {
+
+        showMessage("No cipher text available to copy.", false);
+
+        return;
+
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        showMessage("Cipher text copied successfully!", true);
+
+    }
+
+    catch (error) {
+
+        showMessage("Copy failed. Please copy the text manually.", false);
+
+    }
+
+}
+
+
+// Clear All Fields
+
+function clearAll() {
+
+    document.getElementById("key").value = "";
+
+    document.getElementById("plainText").value = "";
+
+    document.getElementById("cipherText").value = "";
+
+    document.getElementById("message").innerText = "";
+
+}
+
+</script>
+
+</body>
+</html>
